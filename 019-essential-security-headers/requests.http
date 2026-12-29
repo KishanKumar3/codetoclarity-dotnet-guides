@@ -1,0 +1,22 @@
+@baseUrl = http://localhost:5000
+
+### Health and active security mode
+GET {{baseUrl}}/health
+
+### Inspect response headers on an API endpoint
+GET {{baseUrl}}/api/orders
+
+### Inspect X-Content-Type-Options on uploaded image bytes
+GET {{baseUrl}}/uploads/avatar.jpg
+
+### Simulate browser CSP violation report
+POST {{baseUrl}}/csp-report
+Content-Type: application/csp-report
+
+{
+  "csp-report": {
+    "document-uri": "https://codetoclarity.in/orders",
+    "violated-directive": "script-src",
+    "blocked-uri": "https://untrusted-widget.example/tracker.js"
+  }
+}

@@ -1,0 +1,5 @@
+# Format: <label>|<display-prompt>|<shell-command>
+build|dotnet build -c Release --nologo|dotnet build -c Release --nologo
+tests|dotnet test -c Release --no-build --nologo|dotnet test -c Release --no-build --nologo --tl:off --logger "console;verbosity=normal"
+header-audit|dotnet run --project src/CodeToClarity.SecurityHeaders.Demo -c Release --no-build -- --audit|dotnet run --project src/CodeToClarity.SecurityHeaders.Demo -c Release --no-build -- --audit
+csp-report|dotnet run --project src/CodeToClarity.SecurityHeaders.Demo -c Release --no-build -- --csp-report|dotnet run --project src/CodeToClarity.SecurityHeaders.Demo -c Release --no-build -- --csp-report
