@@ -111,6 +111,9 @@ static async Task RunLiveReloadDemoAsync()
         await host.StartAsync();
 
         var monitorService = host.Services.GetRequiredService<FeatureFlagService>();
+        var reloaded = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        using var _ = host.Services.GetRequiredService<IOptionsMonitor<FeatureFlagsOptions>>()
+            .OnChange(_ => reloaded.TrySetResult());
 
         using (var scope1 = host.Services.CreateScope())
         {
@@ -126,7 +129,11 @@ static async Task RunLiveReloadDemoAsync()
         }
 
         await WriteConfigAsync(tempFile, theme: "Midnight", enableNewFeature: true, rateLimit: 120);
-        ((IConfigurationRoot)host.Services.GetRequiredService<IConfiguration>()).Reload();
+        var completed = await Task.WhenAny(reloaded.Task, Task.Delay(TimeSpan.FromSeconds(2)));
+        if (completed != reloaded.Task)
+        {
+            ((IConfigurationRoot)host.Services.GetRequiredService<IConfiguration>()).Reload();
+        }
 
         using (var scope2 = host.Services.CreateScope())
         {

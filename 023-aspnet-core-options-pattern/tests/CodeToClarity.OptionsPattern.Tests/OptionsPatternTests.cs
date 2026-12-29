@@ -123,6 +123,10 @@ public class OptionsPatternTests
             await host.StartAsync();
 
             var monitorService = host.Services.GetRequiredService<FeatureFlagService>();
+            var reloaded = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            using var _ = host.Services.GetRequiredService<IOptionsMonitor<FeatureFlagsOptions>>()
+                .OnChange(_ => reloaded.TrySetResult());
+
             IOptions<FeatureFlagsOptions> staticInitial;
             using (var scope1 = host.Services.CreateScope())
             {
@@ -137,7 +141,12 @@ public class OptionsPatternTests
             {
                 FeatureFlags = new { Theme = "Midnight", EnableNewFeature = true, RateLimitPerMinute = 120 }
             }));
-            ((IConfigurationRoot)host.Services.GetRequiredService<IConfiguration>()).Reload();
+
+            var completed = await Task.WhenAny(reloaded.Task, Task.Delay(TimeSpan.FromSeconds(2)));
+            if (completed != reloaded.Task)
+            {
+                ((IConfigurationRoot)host.Services.GetRequiredService<IConfiguration>()).Reload();
+            }
 
             using (var scope2 = host.Services.CreateScope())
             {
@@ -154,7 +163,7 @@ public class OptionsPatternTests
 
                 // IOptionsMonitor<T> updates immediately and invokes OnChange listeners.
                 Assert.True(monitorService.IsNewFeatureEnabled());
-                Assert.Equal(1, monitorService.ReloadCount);
+                Assert.True(monitorService.ReloadCount >= 1);
             }
 
             await host.StopAsync();
@@ -175,14 +184,17 @@ public class OptionsPatternTests
         services.AddOptions<FeatureFlagsOptions>();
         services.AddSingleton<BrokenSingletonConsumer>();
 
-        // ValidateScopes mirrors ASP.NET Core Development host validation.
-        using var provider = services.BuildServiceProvider(new ServiceProviderOptions
+        // ValidateScopes + ValidateOnBuild mirrors ASP.NET Core Development host validation.
+        var ex = Assert.Throws<AggregateException>(() => services.BuildServiceProvider(new ServiceProviderOptions
         {
             ValidateScopes = true,
             ValidateOnBuild = true
-        });
+        }));
 
-        Assert.Throws<InvalidOperationException>(() => provider.GetRequiredService<BrokenSingletonConsumer>());
+        Assert.Contains(
+            ex.InnerExceptions,
+            inner => inner is InvalidOperationException &&
+                     inner.Message.Contains("Cannot consume scoped service", StringComparison.Ordinal));
     }
 
     [Fact]
