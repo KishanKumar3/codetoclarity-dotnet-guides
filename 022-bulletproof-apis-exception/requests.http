@@ -1,0 +1,34 @@
+@baseUrl = http://localhost:5000
+
+### 1. Valid user lookup (200 OK)
+GET {{baseUrl}}/api/users/1
+
+### 2. Missing user -> ResourceNotFoundException -> 404 ProblemDetails (Diagnostics suppressed)
+GET {{baseUrl}}/api/users/999
+
+### 3. Invalid registration -> ValidationExceptionHandler (first in chain) -> 400 ProblemDetails
+POST {{baseUrl}}/api/users/register
+Content-Type: application/json
+
+{
+  "email": "not-an-email",
+  "fullName": "A"
+}
+
+### 4. Duplicate email -> DuplicateEmailException -> GlobalExceptionHandler -> 400 ProblemDetails
+POST {{baseUrl}}/api/users/register
+Content-Type: application/json
+
+{
+  "email": "kishan@codetoclarity.in",
+  "fullName": "Kishan Kumar"
+}
+
+### 5. Unauthorized endpoint -> 401 ProblemDetails
+GET {{baseUrl}}/api/auth/admin
+
+### 6. Unexpected crash -> 500 ProblemDetails (internal message masked, diagnostics logged)
+GET {{baseUrl}}/api/orders/crash
+
+### 7. Result<T> pattern lookup (404 without throwing an exception)
+GET {{baseUrl}}/api/products/999
