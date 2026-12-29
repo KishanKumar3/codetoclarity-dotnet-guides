@@ -1,0 +1,16 @@
+@baseUrl = http://localhost:5000
+
+### Preview bound and validated EmailOptions
+GET {{baseUrl}}/api/email/preview?to=reader@codetoclarity.in&subject=Hello
+
+### Compare IOptions vs IOptionsSnapshot vs IOptionsMonitor
+GET {{baseUrl}}/api/features/compare
+
+### Resolve Named Options: Stripe
+GET {{baseUrl}}/api/checkout/Stripe
+
+### Resolve Named Options: PayPal
+GET {{baseUrl}}/api/checkout/PayPal
+
+### Legacy raw IConfiguration snapshot
+GET {{baseUrl}}/api/legacy/email

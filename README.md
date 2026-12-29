@@ -7,6 +7,7 @@ Runnable companion projects, integration tests, and benchmarks for [.NET guides 
 | Post ID | Guide | Folder | Key Stack |
 | :--- | :--- | :--- | :--- |
 | `022` | [Build Bulletproof APIs: Global Exception Handling in .NET 10](https://www.codetoclarity.in/read/bulletproof-apis-exception-handling-net10) | [`022-bulletproof-apis-exception`](./022-bulletproof-apis-exception) | .NET 10, `IExceptionHandler`, RFC 9457 `ProblemDetails`, `Result<T>`, BenchmarkDotNet, xUnit |
+| `023` | [The ASP.NET Core Options Pattern: Stop Reading Config Like It's 2015](https://www.codetoclarity.in/read/aspnet-core-options-pattern-stop-reading-config-like-its-2015) | [`023-aspnet-core-options-pattern`](./023-aspnet-core-options-pattern) | .NET 10, `IOptions<T>`, `IOptionsSnapshot<T>`, `IOptionsMonitor<T>`, `ValidateOnStart`, `IValidateOptions<T>`, xUnit |
 | `062` | [HybridCache in .NET 9: L1/L2 Caching & Stampede Protection Guide](https://www.codetoclarity.in/read/hybridcache-dotnet-9-complete-guide-l1-l2-caching-stampede-protection) | [`062-hybridcache-dotnet-9-l1`](./062-hybridcache-dotnet-9-l1) | .NET 9, HybridCache, Redis, BenchmarkDotNet, xUnit |
 
 ## Running Any Lab
