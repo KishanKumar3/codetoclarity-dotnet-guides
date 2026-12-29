@@ -1,0 +1,21 @@
+@host = http://localhost:5000
+
+### 1. Read product (first call misses L1+L2 and hits repository; repeat calls hit L1)
+GET {{host}}/api/catalog/products/1082
+Accept: application/json
+
+### 2. Read products by category (tagged with category:laptops)
+GET {{host}}/api/catalog/categories/laptops
+Accept: application/json
+
+### 3. Update product price and invalidate product key + product tag
+POST {{host}}/api/catalog/products/1082/price
+Content-Type: application/json
+
+{
+  "newPrice": 1799.00
+}
+
+### 4. Bulk invalidate all entries under category:laptops tag
+POST {{host}}/api/catalog/categories/laptops/purge
+Accept: application/json

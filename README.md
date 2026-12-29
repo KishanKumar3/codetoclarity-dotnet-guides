@@ -1,0 +1,14 @@
+# CodeToClarity .NET Guides
+
+Runnable companion projects, integration tests, and benchmarks for [.NET guides on CodeToClarity](https://www.codetoclarity.in/category/net).
+
+## Companion Labs Index
+
+| Post ID | Guide | Folder | Key Stack |
+| :--- | :--- | :--- | :--- |
+| `062` | [HybridCache in .NET 9: L1/L2 Caching & Stampede Protection Guide](https://www.codetoclarity.in/read/hybridcache-dotnet-9-complete-guide-l1-l2-caching-stampede-protection) | [`062-hybridcache-dotnet-9-l1`](./062-hybridcache-dotnet-9-l1) | .NET 9, HybridCache, Redis, BenchmarkDotNet, xUnit |
+
+## Running Any Lab
+
+1. Open the target subfolder (for example `cd 062-hybridcache-dotnet-9-l1`).
+2. Follow that folder's `README.md` for prerequisites and `dotnet test` / `dotnet run` commands.

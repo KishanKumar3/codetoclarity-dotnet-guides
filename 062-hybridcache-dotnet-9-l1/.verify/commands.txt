@@ -1,0 +1,6 @@
+# Format: <label>|<display-prompt>|<shell-command>
+redis-up|docker compose up -d --quiet-pull --wait|docker compose up -d --quiet-pull --wait
+build|dotnet build -c Release --nologo|dotnet build -c Release --nologo
+tests|dotnet test -c Release --no-build --nologo --logger "console;verbosity=normal"|dotnet test -c Release --no-build --nologo --logger "console;verbosity=normal"
+stampede-demo|dotnet run --project src/CodeToClarity.HybridCache.Benchmarks -c Release --no-build -- --demo|dotnet run --project src/CodeToClarity.HybridCache.Benchmarks -c Release --no-build -- --demo
+benchmarks|dotnet run --project src/CodeToClarity.HybridCache.Benchmarks -c Release --no-build|dotnet run --project src/CodeToClarity.HybridCache.Benchmarks -c Release --no-build -- --summary
