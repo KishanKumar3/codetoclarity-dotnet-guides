@@ -96,7 +96,7 @@ jobs:
 
             echo "=== [$sub :: $label] $prompt ==="
             set +e
-            (cd "$sub" && script -q -e -c "$cmd" "$log_file")
+            (cd "$sub" && script -q -e -c "$cmd" "$log_file" < /dev/null)
             local rc=$?
             set -e
 
@@ -118,11 +118,11 @@ jobs:
           }
 
           if [ -f "$sub/.verify/commands.txt" ]; then
-            while IFS='|' read -r label prompt cmd || [ -n "$label" ]; do
+            while IFS='|' read -r label prompt cmd <&3 || [ -n "$label" ]; do
               [ -z "$label" ] && continue
               case "$label" in \#*) continue ;; esac
               run_and_capture "$label" "$prompt" "$cmd"
-            done < "$sub/.verify/commands.txt"
+            done 3< "$sub/.verify/commands.txt"
           elif ls "$sub"/*.sln "$sub"/*.slnx "$sub"/src/*/*.csproj >/dev/null 2>&1; then
             run_and_capture "build" "dotnet build --nologo" "dotnet build --nologo"
             if ls "$sub"/tests/*/*.csproj >/dev/null 2>&1; then
@@ -143,6 +143,24 @@ jobs:
           fi
 
           exit "$overall_exit"
+
+      - name: Emit lossless ANSI bundle to run log
+        if: always()
+        shell: python3 {0}
+        run: |
+          import base64, io, pathlib, tarfile
+          log_dir = pathlib.Path("_terminal_logs")
+          if log_dir.is_dir():
+              buf = io.BytesIO()
+              with tarfile.open(fileobj=buf, mode="w:gz") as tar:
+                  for p in sorted(log_dir.iterdir()):
+                      if p.is_file():
+                          tar.add(p, arcname=p.name)
+              b64 = base64.b64encode(buf.getvalue()).decode("ascii")
+              print("===CTC_TERMINAL_BUNDLE_BEGIN===")
+              for i in range(0, len(b64), 100):
+                  print(b64[i:i+100])
+              print("===CTC_TERMINAL_BUNDLE_END===")
 
       - name: Upload captured ANSI terminal logs
         if: always()
