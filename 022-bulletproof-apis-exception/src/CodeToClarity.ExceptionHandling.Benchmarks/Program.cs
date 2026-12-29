@@ -6,6 +6,7 @@ using BenchmarkDotNet.Configs;
 using BenchmarkDotNet.Diagnosers;
 using BenchmarkDotNet.Exporters;
 using BenchmarkDotNet.Jobs;
+using BenchmarkDotNet.Loggers;
 using BenchmarkDotNet.Running;
 using BenchmarkDotNet.Validators;
 using CodeToClarity.ExceptionHandling.Api;
@@ -14,6 +15,7 @@ using CodeToClarity.ExceptionHandling.Benchmarks;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.Logging;
+using MsILogger = Microsoft.Extensions.Logging.ILogger;
 
 if (args.Contains("--demo"))
 {
@@ -28,12 +30,12 @@ if (args.Contains("--summary"))
         .AddColumnProvider(DefaultColumnProviders.Instance)
         .AddDiagnoser(MemoryDiagnoser.Default)
         .AddValidator(JitOptimizationsValidator.DontFailOnError)
-        .AddLogger(BenchmarkDotNet.Loggers.NullLogger.Instance);
+        .AddLogger(NullLogger.Instance);
 
     var summary = BenchmarkRunner.Run<ExceptionVsResultBenchmarks>(config);
-    BenchmarkDotNet.Loggers.ConsoleLogger.Default.WriteLineHeader(
+    ConsoleLogger.Default.WriteLineHeader(
         $"BenchmarkDotNet v0.14.0, {Environment.OSVersion}, .NET {Environment.Version}");
-    MarkdownExporter.Console.ExportToLog(summary, BenchmarkDotNet.Loggers.ConsoleLogger.Default);
+    MarkdownExporter.Console.ExportToLog(summary, ConsoleLogger.Default);
     return;
 }
 
@@ -110,12 +112,12 @@ file sealed class DemoApiFactory(ConcurrentQueue<(string Category, LogLevel Leve
     private sealed class CapturingProvider(ConcurrentQueue<(string Category, LogLevel Level)> logs)
         : ILoggerProvider
     {
-        public ILogger CreateLogger(string categoryName) => new CapturingLogger(categoryName, logs);
+        public MsILogger CreateLogger(string categoryName) => new CapturingLogger(categoryName, logs);
         public void Dispose() { }
     }
 
     private sealed class CapturingLogger(string category, ConcurrentQueue<(string Category, LogLevel Level)> logs)
-        : ILogger
+        : MsILogger
     {
         public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
         public bool IsEnabled(LogLevel logLevel) => true;
