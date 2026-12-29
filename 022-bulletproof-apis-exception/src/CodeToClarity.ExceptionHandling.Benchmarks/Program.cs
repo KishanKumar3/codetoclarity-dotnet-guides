@@ -102,6 +102,7 @@ file sealed class DemoApiFactory(ConcurrentQueue<(string Category, LogLevel Leve
 {
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
+        builder.UseContentRoot(AppContext.BaseDirectory);
         builder.ConfigureLogging(logging =>
         {
             logging.ClearProviders();
