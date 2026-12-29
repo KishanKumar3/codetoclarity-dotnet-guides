@@ -7,6 +7,7 @@ using System.Net.Sockets;
 using CodeToClarity.Caching;
 using CodeToClarity.Catalog;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.Extensions.Caching.Hybrid;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -193,6 +194,19 @@ public sealed class HybridCacheBehaviorTests
         var fromPodA = await podACache.GetOrCreateAsync(
             key,
             async cancel => await podARepo.FetchProductAsync(1082, cancel));
+
+        // HybridCache updates L1 and releases callers before completing the L2 write asynchronously.
+        var podBL2 = podB.GetRequiredService<IDistributedCache>();
+        byte[]? persisted = null;
+        for (var attempt = 0; attempt < 40 && persisted is null; attempt++)
+        {
+            persisted = await podBL2.GetAsync(key);
+            if (persisted is null)
+            {
+                await Task.Delay(25);
+            }
+        }
+        Assert.NotNull(persisted);
 
         // Pod B starts with an empty L1 RAM cache and must hydrate directly from Redis L2.
         var fromPodB = await podBCache.GetOrCreateAsync(
