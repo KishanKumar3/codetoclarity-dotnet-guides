@@ -82,6 +82,7 @@ jobs:
           CLICOLOR_FORCE: "1"
           DOTNET_NOLOGO: "1"
           DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+          MSBUILDTERMINALLOGGER: "off"
         run: |
           mkdir -p _terminal_logs
           sub="${{ matrix.subfolder }}"
@@ -96,7 +97,7 @@ jobs:
 
             echo "=== [$sub :: $label] $prompt ==="
             set +e
-            (cd "$sub" && script -q -e -c "$cmd" "$log_file" < /dev/null)
+            (cd "$sub" && script -q -e -c "$cmd" "$log_file")
             local rc=$?
             set -e
 
@@ -118,11 +119,14 @@ jobs:
           }
 
           if [ -f "$sub/.verify/commands.txt" ]; then
-            while IFS='|' read -r label prompt cmd <&3 || [ -n "$label" ]; do
+            mapfile -t cmd_lines < "$sub/.verify/commands.txt"
+            for entry in "${cmd_lines[@]}"; do
+              [ -z "$entry" ] && continue
+              case "$entry" in \#*) continue ;; esac
+              IFS='|' read -r label prompt cmd <<< "$entry"
               [ -z "$label" ] && continue
-              case "$label" in \#*) continue ;; esac
               run_and_capture "$label" "$prompt" "$cmd"
-            done 3< "$sub/.verify/commands.txt"
+            done
           elif ls "$sub"/*.sln "$sub"/*.slnx "$sub"/src/*/*.csproj >/dev/null 2>&1; then
             run_and_capture "build" "dotnet build --nologo" "dotnet build --nologo"
             if ls "$sub"/tests/*/*.csproj >/dev/null 2>&1; then
