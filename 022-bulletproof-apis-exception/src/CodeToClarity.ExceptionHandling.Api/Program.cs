@@ -75,3 +75,8 @@ app.MapGet("/api/products/{id:int}", async (int id, CodeToClarityCatalogService 
 app.Run();
 
 public partial class Program;
+
+namespace CodeToClarity.ExceptionHandling.Api
+{
+    public sealed class ApiMarker;
+}

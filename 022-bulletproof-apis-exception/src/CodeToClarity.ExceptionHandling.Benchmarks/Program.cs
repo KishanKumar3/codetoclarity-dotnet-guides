@@ -6,8 +6,9 @@ using BenchmarkDotNet.Configs;
 using BenchmarkDotNet.Diagnosers;
 using BenchmarkDotNet.Exporters;
 using BenchmarkDotNet.Jobs;
-using BenchmarkDotNet.Loggers;
 using BenchmarkDotNet.Running;
+using BenchmarkDotNet.Validators;
+using CodeToClarity.ExceptionHandling.Api;
 using CodeToClarity.ExceptionHandling.Api.Models;
 using CodeToClarity.ExceptionHandling.Benchmarks;
 using Microsoft.AspNetCore.Hosting;
@@ -26,12 +27,13 @@ if (args.Contains("--summary"))
         .AddJob(Job.ShortRun)
         .AddColumnProvider(DefaultColumnProviders.Instance)
         .AddDiagnoser(MemoryDiagnoser.Default)
-        .AddValidator(BenchmarkDotNet.Validators.JitOptimizationsValidator.DontFailOnError)
-        .AddLogger(NullLogger.Instance);
+        .AddValidator(JitOptimizationsValidator.DontFailOnError)
+        .AddLogger(BenchmarkDotNet.Loggers.NullLogger.Instance);
 
     var summary = BenchmarkRunner.Run<ExceptionVsResultBenchmarks>(config);
-    ConsoleLogger.Default.WriteLineHeader($"BenchmarkDotNet v0.14.0, {Environment.OSVersion}, .NET {Environment.Version}");
-    MarkdownExporter.Console.ExportToLog(summary, ConsoleLogger.Default);
+    BenchmarkDotNet.Loggers.ConsoleLogger.Default.WriteLineHeader(
+        $"BenchmarkDotNet v0.14.0, {Environment.OSVersion}, .NET {Environment.Version}");
+    MarkdownExporter.Console.ExportToLog(summary, BenchmarkDotNet.Loggers.ConsoleLogger.Default);
     return;
 }
 
@@ -44,11 +46,17 @@ static async Task RunPipelineDemoAsync()
     using var client = factory.CreateClient();
 
     Console.WriteLine(".NET 10 IExceptionHandler + SuppressDiagnosticsCallback Live Verification");
-    Console.WriteLine(new string('-', 86));
+    Console.WriteLine(new string('-', 92));
 
     await ProbeAsync("GET  /api/users/999", () => client.GetAsync("/api/users/999"), logs);
-    await ProbeAsync("POST /api/users/register (invalid)", () => client.PostAsJsonAsync("/api/users/register", new RegisterUserRequest("bad", "A")), logs);
-    await ProbeAsync("POST /api/users/register (duplicate)", () => client.PostAsJsonAsync("/api/users/register", new RegisterUserRequest("kishan@codetoclarity.in", "Kishan")), logs);
+    await ProbeAsync(
+        "POST /api/users/register (invalid)",
+        () => client.PostAsJsonAsync("/api/users/register", new RegisterUserRequest("bad", "A")),
+        logs);
+    await ProbeAsync(
+        "POST /api/users/register (duplicate)",
+        () => client.PostAsJsonAsync("/api/users/register", new RegisterUserRequest("kishan@codetoclarity.in", "Kishan")),
+        logs);
     await ProbeAsync("GET  /api/orders/crash", () => client.GetAsync("/api/orders/crash"), logs);
     await ProbeAsync("GET  /api/products/999 (Result<T>)", () => client.GetAsync("/api/products/999"), logs);
 }
@@ -64,7 +72,8 @@ static async Task ProbeAsync(
     var body = await response.Content.ReadAsStringAsync();
 
     var fwErrors = logs.Count(l => l.Category.Contains("ExceptionHandlerMiddleware") && l.Level == LogLevel.Error);
-    var handler = logs.FirstOrDefault(l => l.Category.Contains("ExceptionHandler") && !l.Category.Contains("Middleware")).Category;
+    var handler = logs.FirstOrDefault(l =>
+        l.Category.Contains("ExceptionHandler") && !l.Category.Contains("Middleware")).Category;
     var handlerName = string.IsNullOrEmpty(handler) ? "None (Result<T>)" : handler.Split('.').Last();
 
     string detailOrError = body;
@@ -87,7 +96,7 @@ static async Task ProbeAsync(
 }
 
 file sealed class DemoApiFactory(ConcurrentQueue<(string Category, LogLevel Level)> logs)
-    : WebApplicationFactory<Program>
+    : WebApplicationFactory<ApiMarker>
 {
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
@@ -98,17 +107,25 @@ file sealed class DemoApiFactory(ConcurrentQueue<(string Category, LogLevel Leve
         });
     }
 
-    private sealed class CapturingProvider(ConcurrentQueue<(string Category, LogLevel Level)> logs) : ILoggerProvider
+    private sealed class CapturingProvider(ConcurrentQueue<(string Category, LogLevel Level)> logs)
+        : ILoggerProvider
     {
         public ILogger CreateLogger(string categoryName) => new CapturingLogger(categoryName, logs);
         public void Dispose() { }
     }
 
-    private sealed class CapturingLogger(string category, ConcurrentQueue<(string Category, LogLevel Level)> logs) : ILogger
+    private sealed class CapturingLogger(string category, ConcurrentQueue<(string Category, LogLevel Level)> logs)
+        : ILogger
     {
         public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
         public bool IsEnabled(LogLevel logLevel) => true;
-        public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter)
+
+        public void Log<TState>(
+            LogLevel logLevel,
+            EventId eventId,
+            TState state,
+            Exception? exception,
+            Func<TState, Exception?, string> formatter)
             => logs.Enqueue((category, logLevel));
     }
 }
