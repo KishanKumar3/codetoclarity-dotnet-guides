@@ -6,11 +6,12 @@ using System.Net.Http.Json;
 using System.Net.Sockets;
 using CodeToClarity.Caching;
 using CodeToClarity.Catalog;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.Extensions.Caching.Hybrid;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Logging;
 
 public sealed class HybridCacheBehaviorTests
 {
@@ -221,7 +222,9 @@ public sealed class HybridCacheBehaviorTests
     [Fact]
     public async Task HttpEndpoints_CacheReadsAndPurgeOnPriceUpdate()
     {
-        await using var factory = new WebApplicationFactory<Program>();
+        await using var factory = new WebApplicationFactory<Program>()
+            .WithWebHostBuilder(builder =>
+                builder.ConfigureLogging(logging => logging.ClearProviders()));
         using var client = factory.CreateClient();
 
         var initial = await client.GetFromJsonAsync<ProductDto>("/api/catalog/products/1082");
