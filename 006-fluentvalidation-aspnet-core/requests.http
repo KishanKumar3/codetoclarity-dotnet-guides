@@ -1,0 +1,65 @@
+@baseUrl = http://localhost:5000
+
+### Minimal API: Invalid request (CascadeMode.Stop, Must, MustAsync, When, SetValidator)
+POST {{baseUrl}}/api/codetoclarity/register
+Content-Type: application/json
+
+{
+  "username": "kishan_dev!",
+  "email": "existing@codetoclarity.in",
+  "password": "short",
+  "confirmPassword": "mismatch",
+  "isPremium": true,
+  "companyName": "",
+  "address": {
+    "street": "221B Baker St",
+    "city": "",
+    "postalCode": "560001"
+  }
+}
+
+### Minimal API: Valid premium registration
+POST {{baseUrl}}/api/codetoclarity/register
+Content-Type: application/json
+
+{
+  "username": "kishan01",
+  "email": "reader@codetoclarity.in",
+  "password": "SecurePassword123",
+  "confirmPassword": "SecurePassword123",
+  "isPremium": true,
+  "companyName": "CodeToClarity",
+  "address": {
+    "street": "221B Baker St",
+    "city": "Bengaluru",
+    "postalCode": "560001"
+  }
+}
+
+### Controller API: Invalid request
+POST {{baseUrl}}/api/controllers/CodeToClarity/register
+Content-Type: application/json
+
+{
+  "username": "kishan01",
+  "email": "existing@codetoclarity.in",
+  "password": "SecurePassword123",
+  "confirmPassword": "SecurePassword123",
+  "isPremium": false,
+  "address": {
+    "street": "221B Baker St",
+    "city": "Bengaluru",
+    "postalCode": "560001"
+  }
+}
+
+### Legacy Data Annotations baseline
+POST {{baseUrl}}/api/legacy/register
+Content-Type: application/json
+
+{
+  "username": "ab",
+  "email": "bad-email",
+  "password": "weak",
+  "confirmPassword": "other"
+}

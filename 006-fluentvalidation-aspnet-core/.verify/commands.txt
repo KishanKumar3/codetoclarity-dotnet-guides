@@ -1,0 +1,4 @@
+# Format: <label>|<display-prompt>|<shell-command>
+build|dotnet build -c Release --nologo|dotnet build -c Release --nologo
+tests|dotnet test -c Release --no-build --nologo|dotnet test -c Release --no-build --nologo --tl:off --logger "console;verbosity=normal"
+pipeline-demo|dotnet run --project src/CodeToClarity.FluentValidation.Demo -c Release --no-build|dotnet run --project src/CodeToClarity.FluentValidation.Demo -c Release --no-build
