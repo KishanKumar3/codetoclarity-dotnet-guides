@@ -22,7 +22,11 @@ internal static class DemoRunner
         const string reset = "\u001b[0m";
 
         using var factory = new WebApplicationFactory<global::Program>()
-            .WithWebHostBuilder(builder => builder.ConfigureLogging(logging => logging.ClearProviders()));
+            .WithWebHostBuilder(builder =>
+            {
+                builder.UseContentRoot(AppContext.BaseDirectory);
+                builder.ConfigureLogging(logging => logging.ClearProviders());
+            });
         using var client = factory.CreateClient();
         var repo = factory.Services.GetRequiredService<InMemoryCodeToClarityUserRepository>();
 
